@@ -22,6 +22,7 @@ for Bash, Zsh, Fish and PowerShell completion scripts.
 | `goalchemy check [-gate g] [-tags t] [-json] [packages]` | Load, type-check, and validate against the language gate. |
 | `goalchemy compile -target <go\|typescript\|python\|java\|csharp\|rust\|rust-nostd\|c\|swift\|ir> -out <dir> [packages]` | Write a complete, runnable target directory. |
 | `goalchemy build [-config goalchemy.yaml]` | Compile every target listed in a project configuration. |
+| `goalchemy doc [topic]` | Browse the bundled reference offline, e.g. `goalchemy doc std/strings.TrimSpace` or `goalchemy doc targets/python`. |
 | `goalchemy docs -format json\|markdown\|site -out <dir> [packages]` | Generate consumer API documentation from library packages. |
 | `goalchemy run -target <name> [packages]` | Compile to a temporary directory and run the program. |
 | `goalchemy features` | Print supported features and targets. |
