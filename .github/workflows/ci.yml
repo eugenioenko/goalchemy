@@ -17,7 +17,7 @@ jobs:
   checks:
     if: github.event_name != 'pull_request_target'
     name: ${{ matrix.name }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     concurrency:
       group: repository-runner-${{ matrix.runner_slot || 4 }}
       cancel-in-progress: false
@@ -153,7 +153,7 @@ jobs:
   swift-native:
     if: github.event_name != 'pull_request_target'
     name: Native pause model (Swift, optional)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     concurrency:
       group: repository-runner-4
       cancel-in-progress: false
