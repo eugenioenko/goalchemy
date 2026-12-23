@@ -115,6 +115,7 @@ for Bash, Zsh, Fish and PowerShell completion scripts.
 | `goalchemy compile -target <name> -out <dir> [packages]` | Write a complete, runnable target directory. `-target ir` dumps the IR. |
 | `goalchemy run -target <name> [-keep] [packages]` | Compile to a temporary directory and run the program. |
 | `goalchemy build [-config goalchemy.yaml]` | Compile every target listed in a project configuration. |
+| `goalchemy doc [topic]` | Browse the bundled reference offline, e.g. `goalchemy doc std/strings.TrimSpace` or `goalchemy doc targets/python`. |
 | `goalchemy docs -format json\|markdown\|site -out <dir> [packages]` | Generate consumer API references and an optional Starlight site. |
 | `goalchemy features` | Print supported language features per gate and target. |
 | `goalchemy spec validate` / `spec generate [-check]` | Validate the contract catalog and regenerate target specs. |
