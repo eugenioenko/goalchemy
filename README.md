@@ -45,7 +45,16 @@ Notable semantics that hold on every target:
 
 ## Install
 
-Goalchemy is built with the Go 1.27.1 reference toolchain:
+Download the archive for your OS and CPU from [GitHub Releases](https://github.com/eugenioenko/goalchemy/releases/latest).
+Use `amd64` for x86-64 and `arm64` for Apple silicon or other 64-bit Arm machines.
+Compare the archive's SHA-256 digest with `SHA256SUMS`, extract it and put
+`goalchemy` (Windows: `goalchemy.exe`) on your `PATH`.
+
+Run `goalchemy help`, `goalchemy doc` and `goalchemy init` without Go or network
+access. Checking, transpiling and generating SDK documentation use Go 1.27.1.
+Install that toolchain in advance for offline use, or allow Go to download it.
+
+To install from Go source, run
 
 ```sh
 go install github.com/eugenioenko/goalchemy/cmd/goalchemy@latest
@@ -59,9 +68,26 @@ go build -o bin/goalchemy ./cmd/goalchemy
 
 ## Quick start
 
+Start a TypeScript and Python SDK from the libraries bundled with the CLI.
+
+```sh
+goalchemy init hello-sdk
+cd hello-sdk
+goalchemy check
+goalchemy build
+goalchemy docs --config goalchemy.yaml --format site --out site
+```
+
+Commit the generated `.goalchemy/` module with the project. Run `pnpm start`
+inside `site/` for a local Astro preview. See the [usage guide](docs/usage.md)
+for direct execution and black-box comparisons.
+
+### Standalone program
+
 ```sh
 mkdir hello && cd hello
 go mod init example.com/hello
+go mod edit -go=1.25
 go get github.com/eugenioenko/goalchemy@latest
 cat > main.go <<'GO'
 package main

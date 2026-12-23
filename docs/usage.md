@@ -4,6 +4,17 @@ Goalchemy compiles programs written in a restricted subset of Go into other lang
 
 ## Install
 
+Download the archive for your OS and CPU from [GitHub Releases](https://github.com/eugenioenko/goalchemy/releases/latest).
+Use `amd64` for x86-64 and `arm64` for Apple silicon or other 64-bit Arm machines.
+Compare the archive's SHA-256 digest with `SHA256SUMS`, extract it and put
+`goalchemy` (Windows: `goalchemy.exe`) on your `PATH`.
+
+Run `goalchemy help`, `goalchemy doc` and `goalchemy init` without Go or network
+access. Checking, transpiling and generating SDK documentation use Go 1.27.1.
+Install that toolchain in advance for offline use, or allow Go to download it.
+
+To build from a checkout, run
+
 ```sh
 go build -o bin/goalchemy ./cmd/goalchemy
 ```

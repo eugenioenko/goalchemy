@@ -5,15 +5,20 @@ sidebar:
   order: 1
 ---
 
-Invoke `goalchemy <command> [flags] [packages]`. Flags precede package arguments. Package patterns default to `.` when omitted by source-loading commands.
+Invoke `goalchemy <command> [flags] [packages]`. Run `goalchemy help <command>` for flags and examples. Both `--target` and `-target` work. Package patterns default to `.` when omitted by source-loading commands.
 
 ## Commands
 
 | Command | Purpose |
 | --- | --- |
+| `init` | Create a portable SDK and bundled library module in a new or empty directory. |
+| `doc` | Browse the offline reference, e.g. `goalchemy doc lib/crypto`. |
+| `docs` | Generate JSON, Markdown or an Astro site for an SDK. |
+| `compare` | Compare a Go file and a TypeScript entry point on shared input, arguments, output streams and exit status. |
+| `completion` | Generate completion scripts for Bash, Zsh, Fish or PowerShell. |
 | `check` | Load, type-check, and validate source against a language gate. |
 | `compile` | Emit one target to `-out`, or print IR for `-target ir`. |
-| `run` | Emit to a temporary directory and invoke the target runner. |
+| `run` | Run a Go or TypeScript file directly, or transpile and run a package or explicit target. |
 | `build` | Emit every target configured in `goalchemy.yaml`. |
 | `features` | Print the installed compiler's feature manifest. |
 | `version` | Print the compiler version. |
@@ -70,6 +75,6 @@ goalchemy test -target go -target typescript -v
 
 ## Diagnostics and status
 
-Source-checking and emission failures return nonzero. CLI flag or configuration errors generally return status `2`; compilation or conformance errors return `1`. The `help` command prints usage and returns `2`. Target execution can expose additional runtime failure behavior; consult [commands and output](/guides/usage/).
+Source-checking and emission failures return nonzero. CLI flag or configuration errors generally return status `2`; compilation or conformance errors return `1`. The `help` command prints usage and returns `0`. Target execution can expose additional runtime failure behavior; consult [commands and output](/guides/usage/).
 
 Human-readable and JSON diagnostics carry the same semantic information. See [diagnostic categories](/reference/diagnostics/). `GCW` warnings permit compilation to continue.

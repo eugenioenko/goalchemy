@@ -16,7 +16,7 @@ func runFeatures(_ context.Context, _ []string, stdout, stderr io.Writer) int {
 		fmt.Fprintln(stderr, "goalchemy features:", err)
 		return 1
 	}
-	fmt.Fprintf(stdout, "Goalchemy %s supported features\n\n", f.Release)
+	fmt.Fprintf(stdout, "Goalchemy %s supported features\n\n", Version)
 	for _, g := range f.Gates {
 		fmt.Fprintf(stdout, "gate %-12s %-9s %s\n", g.Name, g.Status, strings.Join(g.Targets, ", "))
 	}

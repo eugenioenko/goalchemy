@@ -18,13 +18,13 @@ Changing the directive does not make newer language features portable. Check the
 
 ## Goalchemy packages cannot be resolved
 
-The source module needs a Goalchemy dependency even when your first program uses only builtins:
+For projects created with `goalchemy init`, check that the local `.goalchemy/` module is present. To add the published module to a project using Goalchemy imports, run
 
 ```sh
 go get github.com/eugenioenko/goalchemy@latest
 ```
 
-Use your pinned release in place of `@latest` for an existing project. `go mod tidy` can remove the dependency when no source file imports it; restore it before running the compiler. A source package importing `std/` or `lib/` retains the dependency normally.
+Use your pinned release in place of `@latest` for an existing project. `go mod tidy` can remove the dependency when no source file imports it; add it again when you start using those imports. A source package importing `std/` or `lib/` retains the dependency normally.
 
 ## Valid Go is rejected
 
