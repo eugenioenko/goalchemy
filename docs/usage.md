@@ -12,6 +12,11 @@ The repository's `go.mod` selects the Go 1.27.1 reference toolchain. Source prog
 
 ## Commands
 
+Use `goalchemy help`, `goalchemy help compile` or `goalchemy spec validate --help`
+to inspect commands and examples. Long flags accept both `--target python`
+and the original `-target python` spelling. Run `goalchemy completion --help`
+for Bash, Zsh, Fish and PowerShell completion scripts.
+
 | Command | Purpose |
 | --- | --- |
 | `goalchemy check [-gate g] [-tags t] [-json] [packages]` | Load, type-check, and validate against the language gate. |
