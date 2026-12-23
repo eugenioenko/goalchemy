@@ -16,6 +16,7 @@ import (
 
 func newCompile() *cobra.Command {
 	cmd := &cobra.Command{Use: "compile [packages...]", Short: "Generate one target or dump the IR", Example: "  goalchemy compile --target python --out out/python ."}
+	cmd.PreRunE = prepareGo
 	fs := cmd.Flags()
 	var sf sourceFlags
 	sf.register(fs)

@@ -37,7 +37,8 @@ const DeclarationModule = "github.com/eugenioenko/goalchemy/specs/declarations/"
 // Resolver type-checks Go declaration packages from the catalog filesystem
 // and returns their signatures in contract type syntax.
 func Resolver(fsys fs.FS) contracts.SymbolResolver {
-	cache := map[string]*types.Package{}
+	fset := token.NewFileSet()
+	loader := &declarationImporter{fsys: fsys, fset: fset, source: importer.ForCompiler(fset, "source", nil), cache: map[string]*types.Package{}}
 	return func(symbol string) ([]string, []string, error) {
 		i := strings.LastIndex(symbol, ".")
 		if i < 0 {
@@ -47,7 +48,7 @@ func Resolver(fsys fs.FS) contracts.SymbolResolver {
 		var pkg *types.Package
 		if !strings.Contains(symbol, ".(") {
 			var err error
-			if pkg, err = lookupPackage(fsys, cache, pkgPath); err != nil {
+			if pkg, err = loader.lookup(pkgPath); err != nil {
 				return nil, nil, err
 			}
 		}
@@ -60,7 +61,7 @@ func Resolver(fsys fs.FS) contracts.SymbolResolver {
 				return nil, nil, fmt.Errorf("malformed method symbol %s", symbol)
 			}
 			typeName, method := rest[:k], rest[k+2:]
-			pkg, err := lookupPackage(fsys, cache, pkgPath)
+			pkg, err := loader.lookup(pkgPath)
 			if err != nil {
 				return nil, nil, err
 			}
@@ -92,25 +93,47 @@ func Resolver(fsys fs.FS) contracts.SymbolResolver {
 	}
 }
 
-func lookupPackage(fsys fs.FS, cache map[string]*types.Package, pkgPath string) (*types.Package, error) {
-	if pkg, ok := cache[pkgPath]; ok {
+// Resolve dependencies between capability declarations from the same
+// catalog, independent of the Go module in the caller's current directory.
+type declarationImporter struct {
+	fsys   fs.FS
+	fset   *token.FileSet
+	source types.Importer
+	cache  map[string]*types.Package
+}
+
+func (d *declarationImporter) Import(name string) (*types.Package, error) {
+	if strings.HasPrefix(name, LibModule) || strings.HasPrefix(name, DeclarationModule) {
+		return d.lookup(name)
+	}
+	return d.source.Import(name)
+}
+
+func (d *declarationImporter) lookup(name string) (*types.Package, error) {
+	if pkg, ok := d.cache[name]; ok {
+		if pkg == nil {
+			return nil, fmt.Errorf("declaration import cycle involving %s", name)
+		}
 		return pkg, nil
 	}
-	var pkg *types.Package
-	var err error
-	if strings.HasPrefix(pkgPath, DeclarationModule) {
-		pkg, err = checkDir(fsys, "specs/declarations/"+strings.TrimPrefix(pkgPath, DeclarationModule), pkgPath)
-	} else if strings.HasPrefix(pkgPath, LibModule) {
-		pkg, err = checkDir(fsys, "lib/"+strings.TrimPrefix(pkgPath, LibModule), pkgPath)
-	} else if stdPackages[pkgPath] {
-		pkg, err = importer.ForCompiler(token.NewFileSet(), "source", nil).Import(pkgPath)
-	} else {
-		err = fmt.Errorf("package %s is neither standard nor under %s or %s", pkgPath, DeclarationModule, LibModule)
+	var dir string
+	switch {
+	case strings.HasPrefix(name, DeclarationModule):
+		dir = "specs/declarations/" + strings.TrimPrefix(name, DeclarationModule)
+	case strings.HasPrefix(name, LibModule):
+		dir = "lib/" + strings.TrimPrefix(name, LibModule)
+	case stdPackages[name]:
+		return d.source.Import(name)
+	default:
+		return nil, fmt.Errorf("package %s is neither standard nor under %s or %s", name, DeclarationModule, LibModule)
 	}
+	d.cache[name] = nil
+	pkg, err := d.checkDir(dir, name)
 	if err != nil {
+		delete(d.cache, name)
 		return nil, err
 	}
-	cache[pkgPath] = pkg
+	d.cache[name] = pkg
 	return pkg, nil
 }
 
@@ -127,18 +150,18 @@ func tupleTypes(t *types.Tuple) []string {
 	return out
 }
 
-func checkDir(fsys fs.FS, dir, pkgPath string) (*types.Package, error) {
-	entries, err := fs.ReadDir(fsys, dir)
+func (d *declarationImporter) checkDir(dir, pkgPath string) (*types.Package, error) {
+	entries, err := fs.ReadDir(d.fsys, dir)
 	if err != nil {
 		return nil, err
 	}
-	fset := token.NewFileSet()
+	fset := d.fset
 	var files []*ast.File
 	for _, e := range entries {
 		if e.IsDir() || !strings.HasSuffix(e.Name(), ".go") || strings.HasSuffix(e.Name(), "_test.go") {
 			continue
 		}
-		src, err := fs.ReadFile(fsys, path.Join(dir, e.Name()))
+		src, err := fs.ReadFile(d.fsys, path.Join(dir, e.Name()))
 		if err != nil {
 			return nil, err
 		}
@@ -148,6 +171,6 @@ func checkDir(fsys fs.FS, dir, pkgPath string) (*types.Package, error) {
 		}
 		files = append(files, f)
 	}
-	conf := types.Config{Importer: importer.ForCompiler(fset, "source", nil), GoVersion: "go1.25"}
+	conf := types.Config{Importer: d, GoVersion: "go1.25"}
 	return conf.Check(pkgPath, fset, files, nil)
 }

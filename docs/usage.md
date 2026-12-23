@@ -19,6 +19,7 @@ for Bash, Zsh, Fish and PowerShell completion scripts.
 
 | Command | Purpose |
 | --- | --- |
+| `goalchemy init [directory]` | Create an SDK in a new or empty directory. Use `--module example.com/sdk` to set the Go import path. |
 | `goalchemy check [-gate g] [-tags t] [-json] [packages]` | Load, type-check, and validate against the language gate. |
 | `goalchemy compile -target <go\|typescript\|python\|java\|csharp\|rust\|rust-nostd\|c\|swift\|ir> -out <dir> [packages]` | Write a complete, runnable target directory. |
 | `goalchemy build [-config goalchemy.yaml]` | Compile every target listed in a project configuration. |
@@ -27,6 +28,29 @@ for Bash, Zsh, Fish and PowerShell completion scripts.
 | `goalchemy run -target <name> [packages]` | Compile to a temporary directory and run the program. |
 | `goalchemy features` | Print supported features and targets. |
 | `goalchemy spec validate` / `spec generate [-check]` / `test` | Maintain and verify the runtime contract catalog. |
+
+## Start an SDK offline
+
+With Go 1.27.1 installed, run these commands from outside another Go workspace.
+
+```sh
+goalchemy init hello --module example.com/hello
+cd hello
+goalchemy check
+goalchemy build
+goalchemy docs --config goalchemy.yaml --format site --out site
+```
+
+The starter library targets TypeScript and Python. Edit `goalchemy.yaml` to
+change the targets. The local `.goalchemy/` module contains the bundled Go
+library sources and license. Commit it with the project. Its `go.mod` replacement
+lets Go tools use the same snapshot without fetching Goalchemy. Installing
+a new CLI does not change this copy. To switch to the published module,
+remove the replacement with `go mod edit -dropreplace github.com/eugenioenko/goalchemy`
+and fetch the matching release with `go get`.
+
+The CLI writes the Astro template offline. Run `pnpm start` inside `site/` to
+install dependencies and launch the preview. See the [API guide](api-documentation.md).
 
 ## Project configuration
 

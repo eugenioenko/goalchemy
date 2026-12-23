@@ -16,6 +16,7 @@ import (
 
 func newTest() *cobra.Command {
 	cmd := &cobra.Command{Use: "test", Short: "Run target runtime contract harnesses", Example: "  goalchemy test --target go", Args: cobra.NoArgs}
+	cmd.PreRunE = prepareGo
 	fs := cmd.Flags()
 	root := fs.String("root", ".", "repository root containing targets and their harnesses")
 	verbose := fs.BoolP("v", "v", false, "list every case")

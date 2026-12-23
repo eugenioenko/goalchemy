@@ -19,6 +19,7 @@ import (
 
 func newBuild() *cobra.Command {
 	cmd := &cobra.Command{Use: "build", Short: "Generate all targets configured in goalchemy.yaml", Example: "  goalchemy build --config goalchemy.yaml", Args: cobra.NoArgs}
+	cmd.PreRunE = prepareGo
 	fs := cmd.Flags()
 	cfgPath := fs.String("config", project.FileName, "project configuration file")
 	asJSON := fs.Bool("json", false, "write diagnostics as JSON")
@@ -79,6 +80,7 @@ func newBuild() *cobra.Command {
 // runRun compiles a program to a temporary directory and runs it.
 func newRun() *cobra.Command {
 	cmd := &cobra.Command{Use: "run [packages...]", Short: "Compile and run a program", Example: "  goalchemy run --target python ."}
+	cmd.PreRunE = prepareGo
 	fs := cmd.Flags()
 	var sf sourceFlags
 	sf.register(fs)

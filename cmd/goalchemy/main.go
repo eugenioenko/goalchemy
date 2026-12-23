@@ -35,7 +35,7 @@ func action(fn func(context.Context, []string, io.Writer, io.Writer) int) func(*
 func newRoot() *cobra.Command {
 	root := &cobra.Command{Use: "goalchemy", Short: "Compile Go-compatible source into portable programs and SDKs", Version: Version, SilenceUsage: true, SilenceErrors: true}
 	root.SetVersionTemplate("goalchemy {{.Version}}\n")
-	root.AddCommand(newCheck(), newBuild(), newRun(), newCompile(), newSpec(), newDoc(), newDocs(), newTest(),
+	root.AddCommand(newInit(), newCheck(), newBuild(), newRun(), newCompile(), newSpec(), newDoc(), newDocs(), newTest(),
 		&cobra.Command{Use: "features", Short: "List supported language features and targets", Args: cobra.NoArgs, RunE: action(runFeatures)},
 		&cobra.Command{Use: "version", Short: "Print the compiler version", Args: cobra.NoArgs, Run: func(cmd *cobra.Command, _ []string) { cmd.Println("goalchemy", Version) }})
 	return root
