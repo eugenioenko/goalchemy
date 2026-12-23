@@ -46,7 +46,7 @@ func reference(topic string) (string, error) {
 	}
 	if file := files[topic]; file != "" {
 		if raw, err := goalchemy.Assets.ReadFile(file); err == nil {
-			body := string(raw)
+			body := markdownText(raw)
 			if strings.HasPrefix(body, "---\n") {
 				_, body, _ = strings.Cut(body, "\n---\n")
 			}
@@ -59,7 +59,7 @@ func reference(topic string) (string, error) {
 	}
 	// Split the generated reference at package and symbol headings. Use the
 	// import path to distinguish std/errors and lib/errors, for example.
-	sections := strings.Split(string(raw), "\n## ")
+	sections := strings.Split(markdownText(raw), "\n## ")
 	if topic == "library" {
 		return strings.Join(sections[:3], "\n## "), nil
 	}
@@ -80,4 +80,9 @@ func reference(topic string) (string, error) {
 		}
 	}
 	return "", fmt.Errorf("unknown reference %q, see 'goalchemy doc' or 'goalchemy doc library'", topic)
+}
+
+// Git may check out the embedded Markdown with CRLF on Windows.
+func markdownText(raw []byte) string {
+	return strings.ReplaceAll(string(raw), "\r\n", "\n")
 }

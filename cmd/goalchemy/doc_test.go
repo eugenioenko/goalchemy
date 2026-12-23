@@ -23,3 +23,9 @@ func TestOfflineDoc(t *testing.T) {
 		}
 	}
 }
+
+func TestWindowsReferenceHeadings(t *testing.T) {
+	if got := markdownText([]byte("## std/strings\r\n### TrimSpace\r\n")); got != "## std/strings\n### TrimSpace\n" {
+		t.Fatalf("headings: %q", got)
+	}
+}
