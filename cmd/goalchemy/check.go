@@ -62,6 +62,7 @@ func loadChecked(ctx context.Context, sf *sourceFlags, patterns []string) (*fron
 
 func newCheck() *cobra.Command {
 	cmd := &cobra.Command{Use: "check [packages...]", Short: "Validate packages against the language gate", Example: "  goalchemy check --gate cooperative ./src"}
+	cmd.PreRunE = prepareGo
 	fs := cmd.Flags()
 	var sf sourceFlags
 	sf.register(fs)

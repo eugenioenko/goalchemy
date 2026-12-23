@@ -22,6 +22,7 @@ func newSpec() *cobra.Command {
 
 func newValidate() *cobra.Command {
 	cmd := &cobra.Command{Use: "validate", Short: "Validate the contract catalog", Example: "  goalchemy spec validate", Args: cobra.NoArgs}
+	cmd.PreRunE = prepareGo
 	fs := cmd.Flags()
 	asJSON := fs.Bool("json", false, "write diagnostics as JSON")
 	root := fs.String("root", "", "catalog root directory (default: embedded catalog)")
@@ -49,6 +50,7 @@ func newValidate() *cobra.Command {
 }
 func newGenerate() *cobra.Command {
 	cmd := &cobra.Command{Use: "generate", Short: "Regenerate contract specifications", Example: "  goalchemy spec generate --check", Args: cobra.NoArgs}
+	cmd.PreRunE = prepareGo
 	fs := cmd.Flags()
 	check := fs.Bool("check", false, "verify generated files are current instead of writing them")
 	root := fs.String("root", ".", "repository root")

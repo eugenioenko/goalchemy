@@ -111,6 +111,7 @@ for Bash, Zsh, Fish and PowerShell completion scripts.
 
 | Command | Purpose |
 | --- | --- |
+| `goalchemy init [directory]` | Create an SDK in a new or empty directory. Use `--module example.com/sdk` to set the Go import path. |
 | `goalchemy check [packages]` | Load, type-check, and validate against the language gate. |
 | `goalchemy compile -target <name> -out <dir> [packages]` | Write a complete, runnable target directory. `-target ir` dumps the IR. |
 | `goalchemy run -target <name> [-keep] [packages]` | Compile to a temporary directory and run the program. |

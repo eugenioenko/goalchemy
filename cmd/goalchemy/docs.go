@@ -21,6 +21,7 @@ import (
 
 func newDocs() *cobra.Command {
 	cmd := &cobra.Command{Use: "docs [packages...]", Short: "Generate SDK API documentation", Example: "  goalchemy docs --format site --out docs ./src"}
+	cmd.PreRunE = prepareGo
 	fs := cmd.Flags()
 	var sf sourceFlags
 	sf.register(fs)
