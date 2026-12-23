@@ -17,7 +17,7 @@ LLVM_SHA256='54ec30358afcc9fb8aa74307db3046f5187f9fb89fb37064cdde906e062ebf36'
 
 # Runtime dependency of the official LLVM 18 Ubuntu 18.04 binary on Ubuntu 22.04.
 LIBTINFO5_VERSION='6.3-2ubuntu0.3'
-LIBTINFO5_URL='https://archive.ubuntu.com/ubuntu/pool/universe/n/ncurses/libtinfo5_6.3-2ubuntu0.3_amd64.deb'
+LIBTINFO5_URL='https://snapshot.ubuntu.com/ubuntu/20261018T000000Z/pool/universe/n/ncurses/libtinfo5_6.3-2ubuntu0.3_amd64.deb'
 LIBTINFO5_SHA256='4df4288404108f1a156d014e8764a064e977e34e6d44931ab60451694c03c90d'
 
 # Official Ubuntu 22.04 archive; upstream PGP signature verified before pinning.
