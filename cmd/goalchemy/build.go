@@ -77,10 +77,15 @@ func newBuild() *cobra.Command {
 	return cmd
 }
 
-// runRun compiles a program to a temporary directory and runs it.
+// newRun handles direct source execution and temporary transpiled programs.
 func newRun() *cobra.Command {
-	cmd := &cobra.Command{Use: "run [packages...]", Short: "Compile and run a program", Example: "  goalchemy run --target python ."}
-	cmd.PreRunE = prepareGo
+	cmd := &cobra.Command{Use: "run [packages... | file.go | file.ts] [-- arguments...]", Short: "Run source directly or transpile and run a target", Example: "  goalchemy run main.go\n  goalchemy run main.ts\n  goalchemy run --target python ."}
+	cmd.PreRunE = func(cmd *cobra.Command, args []string) error {
+		if nativeRun(cmd, args) {
+			return nil
+		}
+		return prepareGo(cmd, args)
+	}
 	fs := cmd.Flags()
 	var sf sourceFlags
 	sf.register(fs)
@@ -90,7 +95,7 @@ func newRun() *cobra.Command {
 	host := registerHostFlag(fs)
 	pauseModel := fs.String("pause-model", "frames", "suspending function form: frames or native")
 	lineDirectives := fs.Bool("line-directives", true, "annotate generated code with source positions")
-	cmd.RunE = action(func(ctx context.Context, args []string, stdout, stderr io.Writer) int {
+	transpile := action(func(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 		names, collisions, err := nf.resolve(fs, "", "")
 		if err != nil {
 			fmt.Fprintln(stderr, "goalchemy run:", err)
@@ -144,6 +149,12 @@ func newRun() *cobra.Command {
 		}
 		return 0
 	})
+	cmd.RunE = func(cmd *cobra.Command, args []string) error {
+		if nativeRun(cmd, args) {
+			return runNative(cmd, sf.dir, args)
+		}
+		return transpile(cmd, args)
+	}
 	return cmd
 }
 
