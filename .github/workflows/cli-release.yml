@@ -1,0 +1,54 @@
+name: CLI release smoke tests
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/cli-release.yml'
+      - 'scripts/package-cli.py'
+      - 'internal/link/link.go'
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-15, windows-2025]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version: '1.27.1'
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+      - name: Build the release executable
+        env:
+          CGO_ENABLED: '0'
+        run: go build -trimpath -buildvcs=false -ldflags="-s -w" -o goalchemy.exe ./cmd/goalchemy
+      - name: Exercise the installed CLI outside the repository
+        shell: bash
+        env:
+          GOPROXY: 'off'
+          GOWORK: 'off'
+          GOMODCACHE: ${{ runner.temp }}/empty-modules
+        run: |
+          set -eu
+          cli="$PWD/goalchemy.exe"
+          cd "$RUNNER_TEMP"
+          unset GOROOT
+          "$cli" version
+          "$cli" doc std/strings.TrimSpace
+          "$cli" init hello
+          "$cli" check -C hello
+          "$cli" build --config hello/goalchemy.yaml
+          "$cli" docs --config hello/goalchemy.yaml --format site --out site
+          test -f site/public/api.json
+          printf 'package main\nfunc main(){println("hello")}\n' > main.go
+          "$cli" compile --target typescript --out ts main.go
+          "$cli" compare main.go ts/main.ts

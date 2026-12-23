@@ -215,14 +215,14 @@ func (r *renderer) symbol(s *Symbol, site bool) []byte {
 	return b.Bytes()
 }
 func targetLabel(target string) string {
-	if name := map[string]string{"c": "C", "csharp": "C#", "go": "Go", "java": "Java", "python": "Python", "rust": "Rust", "swift": "Swift (experimental)", "typescript": "TypeScript"}[target]; name != "" {
+	if name := map[string]string{"c": "C", "csharp": "C#", "go": "Go", "java": "Java", "python": "Python", "rust": "Rust", "rust-nostd": "Rust (no_std)", "swift": "Swift (experimental)", "typescript": "TypeScript"}[target]; name != "" {
 		return name
 	}
 	return target
 }
 func language(target string) string {
-	if target == "csharp" {
-		return "csharp"
+	if target == "rust-nostd" {
+		return "rust"
 	}
 	return target
 }

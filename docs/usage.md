@@ -4,6 +4,17 @@ Goalchemy compiles programs written in a restricted subset of Go into other lang
 
 ## Install
 
+Download the archive for your OS and CPU from [GitHub Releases](https://github.com/eugenioenko/goalchemy/releases/latest).
+Use `amd64` for x86-64 and `arm64` for Apple silicon or other 64-bit Arm machines.
+Compare the archive's SHA-256 digest with `SHA256SUMS`, extract it and put
+`goalchemy` (Windows: `goalchemy.exe`) on your `PATH`.
+
+Run `goalchemy help`, `goalchemy doc` and `goalchemy init` without Go or network
+access. Checking, transpiling and generating SDK documentation use Go 1.27.1.
+Install that toolchain in advance for offline use, or allow Go to download it.
+
+To build from a checkout, run
+
 ```sh
 go build -o bin/goalchemy ./cmd/goalchemy
 ```
@@ -12,15 +23,72 @@ The repository's `go.mod` selects the Go 1.27.1 reference toolchain. Source prog
 
 ## Commands
 
+Use `goalchemy help`, `goalchemy help compile` or `goalchemy spec validate --help`
+to inspect commands and examples. Long flags accept both `--target python`
+and the original `-target python` spelling. Run `goalchemy completion --help`
+for Bash, Zsh, Fish and PowerShell completion scripts.
+
 | Command | Purpose |
 | --- | --- |
+| `goalchemy init [directory]` | Create an SDK in a new or empty directory. Use `--module example.com/sdk` to set the Go import path. |
 | `goalchemy check [-gate g] [-tags t] [-json] [packages]` | Load, type-check, and validate against the language gate. |
 | `goalchemy compile -target <go\|typescript\|python\|java\|csharp\|rust\|rust-nostd\|c\|swift\|ir> -out <dir> [packages]` | Write a complete, runnable target directory. |
 | `goalchemy build [-config goalchemy.yaml]` | Compile every target listed in a project configuration. |
+| `goalchemy doc [topic]` | Browse the bundled reference offline, e.g. `goalchemy doc std/strings.TrimSpace` or `goalchemy doc targets/python`. |
 | `goalchemy docs -format json\|markdown\|site -out <dir> [packages]` | Generate consumer API documentation from library packages. |
+| `goalchemy run file.go` or `goalchemy run file.ts` | Execute directly with Go or Node. Pass arguments after `--`. |
+| `goalchemy compare reference.go candidate.ts` | Replay the same input and compare stdout, stderr and exit status. |
 | `goalchemy run -target <name> [packages]` | Compile to a temporary directory and run the program. |
 | `goalchemy features` | Print supported features and targets. |
 | `goalchemy spec validate` / `spec generate [-check]` / `test` | Maintain and verify the runtime contract catalog. |
+
+## Start an SDK offline
+
+With Go 1.27.1 installed, run these commands from outside another Go workspace.
+
+```sh
+goalchemy init hello --module example.com/hello
+cd hello
+goalchemy check
+goalchemy build
+goalchemy docs --config goalchemy.yaml --format site --out site
+```
+
+The starter library targets TypeScript and Python. Edit `goalchemy.yaml` to
+change the targets. The local `.goalchemy/` module contains the bundled Go
+library sources and license. Commit it with the project. Its `go.mod` replacement
+lets Go tools use the same snapshot without fetching Goalchemy. Installing
+a new CLI does not change this copy. To switch to the published module,
+remove the replacement with `go mod edit -dropreplace github.com/eugenioenko/goalchemy`
+and fetch the matching release with `go get`.
+
+The CLI writes the Astro template offline. Run `pnpm start` inside `site/` to
+install dependencies and launch the preview. See the [API guide](api-documentation.md).
+
+## Run and compare programs
+
+```sh
+goalchemy run main.go
+goalchemy compile --target typescript --out out/ts .
+goalchemy run out/ts/main.ts
+goalchemy compare main.go out/ts/main.ts --input fixture.txt
+printf 'abc' | goalchemy compare main.go candidate.ts -- --verbose
+```
+
+A bare Go file uses the installed Go toolchain directly. You can supply
+multiple Go files from one directory. A TypeScript entry point uses Node
+with built-in type stripping. Both support program arguments after `--`.
+A package such as `.` still uses the transpiler, as does a Go file with
+an explicit target, for example `goalchemy run --target python main.go`.
+
+`compare` runs one Go file and one TypeScript file in sequence in the current
+directory. Use trusted programs. They have normal access to the machine and
+can affect each other through shared state. Each receives the same arguments
+and a fresh reader over a temporary copy of the input. Piped stdin is used
+by default, or empty input at a terminal. The command compares SHA-256
+digests of stdout and stderr separately, including whitespace, and compares
+exit statuses. It returns 0 for a match (including matching nonzero statuses),
+1 for a difference and 2 for usage or setup failures.
 
 ## Project configuration
 

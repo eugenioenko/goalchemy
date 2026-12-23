@@ -19,7 +19,7 @@ import (
 	"github.com/eugenioenko/goalchemy/internal/frontend"
 )
 
-const CompilerVersion = "0.7.4"
+const CompilerVersion = "0.8.0"
 
 type Manifest struct {
 	Compiler       string                  `json:"compiler"`

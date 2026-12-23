@@ -101,7 +101,7 @@ func (c *Catalog) Write(out, format string) error {
 }
 
 func safePath(root, name string) (string, error) {
-	if name == "" || filepath.IsAbs(name) || strings.Contains(name, "\\") || filepath.Clean(name) != name || name == ".." || strings.HasPrefix(name, "../") {
+	if name == "." || !fs.ValidPath(name) || strings.ContainsAny(name, "\\:") || !filepath.IsLocal(filepath.FromSlash(name)) {
 		return "", fmt.Errorf("invalid managed documentation path %q", name)
 	}
 	full := filepath.Join(root, filepath.FromSlash(name))

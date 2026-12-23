@@ -1,9 +1,10 @@
 package main
 
 import (
-	"flag"
 	"fmt"
 	"strings"
+
+	"github.com/spf13/pflag"
 )
 
 // nameFlags selects private identifiers: -names, -name-collisions, and the
@@ -14,7 +15,7 @@ type nameFlags struct {
 	compact           *bool
 }
 
-func registerNameFlags(fs *flag.FlagSet) *nameFlags {
+func registerNameFlags(fs *pflag.FlagSet) *nameFlags {
 	return &nameFlags{
 		names:      fs.String("names", "", "private identifiers: source (default), readable or compact"),
 		collisions: fs.String("name-collisions", "", "under source names, rename (default) or fail on a collision"),
@@ -33,7 +34,7 @@ func (h *hostFlag) Set(value string) error {
 	return nil
 }
 
-func registerHostFlag(fs *flag.FlagSet) *hostFlag {
+func registerHostFlag(fs *pflag.FlagSet) *hostFlag {
 	var h hostFlag
 	fs.Var(&h, "go-host", "Go file or directory compiled into the generated Go package; repeatable")
 	return &h
@@ -41,9 +42,9 @@ func registerHostFlag(fs *flag.FlagSet) *hostFlag {
 
 // resolve applies the flags that were set over the configured mode and
 // policy and reports conflicting choices.
-func (n *nameFlags) resolve(fs *flag.FlagSet, mode, policy string) (string, string, error) {
+func (n *nameFlags) resolve(fs *pflag.FlagSet, mode, policy string) (string, string, error) {
 	set := map[string]bool{}
-	fs.Visit(func(f *flag.Flag) { set[f.Name] = true })
+	fs.Visit(func(f *pflag.Flag) { set[f.Name] = true })
 	if set["compact-names"] {
 		mode = ""
 		if *n.compact {
@@ -61,3 +62,5 @@ func (n *nameFlags) resolve(fs *flag.FlagSet, mode, policy string) (string, stri
 	}
 	return mode, policy, nil
 }
+
+func (h *hostFlag) Type() string { return "path" }

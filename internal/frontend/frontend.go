@@ -228,7 +228,8 @@ func needsHostIO(roots []*packages.Package) bool {
 }
 
 func isSource(p *packages.Package) bool {
-	return p.Module != nil && p.Module.Main
+	// Explicit .go file arguments have a synthetic package and no module.
+	return p.Module != nil && p.Module.Main || p.Module == nil && p.PkgPath == "command-line-arguments" && len(p.GoFiles) > 0
 }
 
 func packageErrors(p *packages.Package) []diagnostics.Diagnostic {

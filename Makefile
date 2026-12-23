@@ -15,3 +15,7 @@ spec-generate:
 spec-check:
 	$(GOALCHEMY) spec validate
 	$(GOALCHEMY) spec generate -check
+
+.PHONY: package-cli
+package-cli:
+	python3 scripts/package-cli.py

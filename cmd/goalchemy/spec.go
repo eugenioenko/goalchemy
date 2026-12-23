@@ -2,10 +2,11 @@ package main
 
 import (
 	"context"
-	"flag"
 	"fmt"
 	"io"
 	"os"
+
+	"github.com/spf13/cobra"
 
 	"github.com/eugenioenko/goalchemy/internal/catalog"
 	"github.com/eugenioenko/goalchemy/internal/diagnostics"
@@ -13,20 +14,19 @@ import (
 	"github.com/eugenioenko/goalchemy/internal/specgen"
 )
 
-func runSpec(ctx context.Context, args []string, stdout, stderr io.Writer) int {
-	if len(args) == 0 {
-		fmt.Fprintln(stderr, "usage: goalchemy spec validate [-json] [-root dir]")
-		return 2
-	}
-	switch args[0] {
-	case "validate":
-		fs := flag.NewFlagSet("spec validate", flag.ContinueOnError)
-		fs.SetOutput(stderr)
-		asJSON := fs.Bool("json", false, "write diagnostics as JSON")
-		root := fs.String("root", "", "catalog root directory (default: embedded catalog)")
-		if err := fs.Parse(args[1:]); err != nil {
-			return 2
-		}
+func newSpec() *cobra.Command {
+	cmd := &cobra.Command{Use: "spec", Short: "Validate or generate contract specifications"}
+	cmd.AddCommand(newValidate(), newGenerate())
+	return cmd
+}
+
+func newValidate() *cobra.Command {
+	cmd := &cobra.Command{Use: "validate", Short: "Validate the contract catalog", Example: "  goalchemy spec validate", Args: cobra.NoArgs}
+	cmd.PreRunE = prepareGo
+	fs := cmd.Flags()
+	asJSON := fs.Bool("json", false, "write diagnostics as JSON")
+	root := fs.String("root", "", "catalog root directory (default: embedded catalog)")
+	cmd.RunE = action(func(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 		fsys := catalog.FS()
 		if *root != "" {
 			fsys = os.DirFS(*root)
@@ -45,14 +45,16 @@ func runSpec(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 			return 1
 		}
 		return 0
-	case "generate":
-		fs := flag.NewFlagSet("spec generate", flag.ContinueOnError)
-		fs.SetOutput(stderr)
-		check := fs.Bool("check", false, "verify generated files are current instead of writing them")
-		root := fs.String("root", ".", "repository root")
-		if err := fs.Parse(args[1:]); err != nil {
-			return 2
-		}
+	})
+	return cmd
+}
+func newGenerate() *cobra.Command {
+	cmd := &cobra.Command{Use: "generate", Short: "Regenerate contract specifications", Example: "  goalchemy spec generate --check", Args: cobra.NoArgs}
+	cmd.PreRunE = prepareGo
+	fs := cmd.Flags()
+	check := fs.Bool("check", false, "verify generated files are current instead of writing them")
+	root := fs.String("root", ".", "repository root")
+	cmd.RunE = action(func(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 		cat, ds := catalog.Load(os.DirFS(*root))
 		if diagnostics.HasErrors(ds) {
 			_ = diagnostics.Write(stderr, ds, false)
@@ -83,7 +85,6 @@ func runSpec(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 		}
 		fmt.Fprintf(stdout, "wrote %d generated files\n", len(files))
 		return 0
-	}
-	fmt.Fprintf(stderr, "goalchemy spec: unknown subcommand %q\n", args[0])
-	return 2
+	})
+	return cmd
 }

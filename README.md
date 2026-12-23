@@ -45,7 +45,16 @@ Notable semantics that hold on every target:
 
 ## Install
 
-Goalchemy is built with the Go 1.27.1 reference toolchain:
+Download the archive for your OS and CPU from [GitHub Releases](https://github.com/eugenioenko/goalchemy/releases/latest).
+Use `amd64` for x86-64 and `arm64` for Apple silicon or other 64-bit Arm machines.
+Compare the archive's SHA-256 digest with `SHA256SUMS`, extract it and put
+`goalchemy` (Windows: `goalchemy.exe`) on your `PATH`.
+
+Run `goalchemy help`, `goalchemy doc` and `goalchemy init` without Go or network
+access. Checking, transpiling and generating SDK documentation use Go 1.27.1.
+Install that toolchain in advance for offline use, or allow Go to download it.
+
+To install from Go source, run
 
 ```sh
 go install github.com/eugenioenko/goalchemy/cmd/goalchemy@latest
@@ -59,9 +68,26 @@ go build -o bin/goalchemy ./cmd/goalchemy
 
 ## Quick start
 
+Start a TypeScript and Python SDK from the libraries bundled with the CLI.
+
+```sh
+goalchemy init hello-sdk
+cd hello-sdk
+goalchemy check
+goalchemy build
+goalchemy docs --config goalchemy.yaml --format site --out site
+```
+
+Commit the generated `.goalchemy/` module with the project. Run `pnpm start`
+inside `site/` for a local Astro preview. See the [usage guide](docs/usage.md)
+for direct execution and black-box comparisons.
+
+### Standalone program
+
 ```sh
 mkdir hello && cd hello
 go mod init example.com/hello
+go mod edit -go=1.25
 go get github.com/eugenioenko/goalchemy@latest
 cat > main.go <<'GO'
 package main
@@ -104,12 +130,21 @@ Domain formats such as ZIP archives for OpenTDF are candidates for the SDK that 
 
 ## CLI
 
+Use `goalchemy help`, `goalchemy help compile` or `goalchemy spec validate --help`
+to inspect commands and examples. Long flags accept both `--target python`
+and the original `-target python` spelling. Run `goalchemy completion --help`
+for Bash, Zsh, Fish and PowerShell completion scripts.
+
 | Command | Purpose |
 | --- | --- |
+| `goalchemy init [directory]` | Create an SDK in a new or empty directory. Use `--module example.com/sdk` to set the Go import path. |
 | `goalchemy check [packages]` | Load, type-check, and validate against the language gate. |
 | `goalchemy compile -target <name> -out <dir> [packages]` | Write a complete, runnable target directory. `-target ir` dumps the IR. |
+| `goalchemy run file.go` or `goalchemy run file.ts` | Execute directly with Go or Node. Pass arguments after `--`. |
+| `goalchemy compare reference.go candidate.ts` | Replay the same input and compare stdout, stderr and exit status. |
 | `goalchemy run -target <name> [-keep] [packages]` | Compile to a temporary directory and run the program. |
 | `goalchemy build [-config goalchemy.yaml]` | Compile every target listed in a project configuration. |
+| `goalchemy doc [topic]` | Browse the bundled reference offline, e.g. `goalchemy doc std/strings.TrimSpace` or `goalchemy doc targets/python`. |
 | `goalchemy docs -format json\|markdown\|site -out <dir> [packages]` | Generate consumer API references and an optional Starlight site. |
 | `goalchemy features` | Print supported language features per gate and target. |
 | `goalchemy spec validate` / `spec generate [-check]` | Validate the contract catalog and regenerate target specs. |

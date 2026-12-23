@@ -83,11 +83,12 @@ of generated pages. To switch formats, use a separate destination directory.
 goalchemy docs -C /path/to/sdk -format site -title 'Example SDK' \
   -out /tmp/example-sdk-docs ./src
 cd /tmp/example-sdk-docs
-pnpm install
-pnpm check
-pnpm dev
-pnpm build
+pnpm start
 ```
+
+The embedded template includes a `start` script that runs `pnpm install` and
+`pnpm dev`. Generating the site does not install packages or start a server.
+Run `pnpm check` and `pnpm build` separately for production.
 
 Use Node 24 and the pnpm version pinned in the generated `package.json`. Commit
 the lockfile created by the first install, then use `pnpm install

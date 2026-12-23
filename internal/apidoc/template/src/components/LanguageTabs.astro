@@ -7,7 +7,7 @@ interface Props {
 
 const names: Record<string, string> = {
   go: 'Go', typescript: 'TypeScript', python: 'Python', java: 'Java',
-  csharp: 'C#', rust: 'Rust', c: 'C', swift: 'Swift',
+  csharp: 'C#', rust: 'Rust', 'rust-nostd': 'Rust (no_std)', c: 'C', swift: 'Swift',
 };
 const order = Object.keys(names);
 const snippets = [...Astro.props.snippets].sort((a, b) => order.indexOf(a.target) - order.indexOf(b.target));
@@ -16,7 +16,7 @@ const snippets = [...Astro.props.snippets].sort((a, b) => order.indexOf(a.target
 <Tabs syncKey="goalchemy-language">
   {snippets.map(({ target, code }) => (
     <TabItem label={names[target] ?? target}>
-      <Code code={code} lang={target} />
+      <Code code={code} lang={target === 'rust-nostd' ? 'rust' : target} />
     </TabItem>
   ))}
 </Tabs>

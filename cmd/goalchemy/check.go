@@ -2,10 +2,12 @@ package main
 
 import (
 	"context"
-	"flag"
 	"fmt"
 	"io"
 	"strings"
+
+	"github.com/spf13/cobra"
+	"github.com/spf13/pflag"
 
 	"github.com/eugenioenko/goalchemy/internal/catalog"
 	"github.com/eugenioenko/goalchemy/internal/diagnostics"
@@ -20,11 +22,11 @@ type sourceFlags struct {
 	dir  string
 }
 
-func (s *sourceFlags) register(fs *flag.FlagSet) {
+func (s *sourceFlags) register(fs *pflag.FlagSet) {
 	fs.BoolVar(&s.json, "json", false, "write diagnostics as JSON")
 	fs.StringVar(&s.tags, "tags", "", "comma-separated build tags")
 	fs.StringVar(&s.gate, "gate", string(subset.Sequential), "language gate: sequential or cooperative")
-	fs.StringVar(&s.dir, "C", "", "directory to load packages from")
+	fs.StringVarP(&s.dir, "C", "C", "", "directory to load packages from")
 }
 
 func (s *sourceFlags) tagList() []string {
@@ -58,27 +60,28 @@ func loadChecked(ctx context.Context, sf *sourceFlags, patterns []string) (*fron
 	return prog, reg, diagnostics.Dedup(ds)
 }
 
-func runCheck(ctx context.Context, args []string, stdout, stderr io.Writer) int {
-	fs := flag.NewFlagSet("check", flag.ContinueOnError)
-	fs.SetOutput(stderr)
+func newCheck() *cobra.Command {
+	cmd := &cobra.Command{Use: "check [packages...]", Short: "Validate packages against the language gate", Example: "  goalchemy check --gate cooperative ./src"}
+	cmd.PreRunE = prepareGo
+	fs := cmd.Flags()
 	var sf sourceFlags
 	sf.register(fs)
-	if err := fs.Parse(args); err != nil {
-		return 2
-	}
-	_, _, ds := loadChecked(ctx, &sf, fs.Args())
-	if sf.json {
-		_ = diagnostics.Write(stdout, ds, true)
-	} else {
-		_ = diagnostics.Write(stderr, ds, false)
-		if !diagnostics.HasErrors(ds) {
-			fmt.Fprintf(stdout, "ok: accepted by the %s gate\n", sf.gate)
+	cmd.RunE = action(func(ctx context.Context, args []string, stdout, stderr io.Writer) int {
+		_, _, ds := loadChecked(ctx, &sf, args)
+		if sf.json {
+			_ = diagnostics.Write(stdout, ds, true)
+		} else {
+			_ = diagnostics.Write(stderr, ds, false)
+			if !diagnostics.HasErrors(ds) {
+				fmt.Fprintf(stdout, "ok: accepted by the %s gate\n", sf.gate)
+			}
 		}
-	}
-	if diagnostics.HasErrors(ds) {
-		return 1
-	}
-	return 0
+		if diagnostics.HasErrors(ds) {
+			return 1
+		}
+		return 0
+	})
+	return cmd
 }
 
 func writeWarnings(w io.Writer, ds []diagnostics.Diagnostic, asJSON bool) {
