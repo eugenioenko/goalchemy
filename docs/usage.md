@@ -25,6 +25,8 @@ for Bash, Zsh, Fish and PowerShell completion scripts.
 | `goalchemy build [-config goalchemy.yaml]` | Compile every target listed in a project configuration. |
 | `goalchemy doc [topic]` | Browse the bundled reference offline, e.g. `goalchemy doc std/strings.TrimSpace` or `goalchemy doc targets/python`. |
 | `goalchemy docs -format json\|markdown\|site -out <dir> [packages]` | Generate consumer API documentation from library packages. |
+| `goalchemy run file.go` or `goalchemy run file.ts` | Execute directly with Go or Node. Pass arguments after `--`. |
+| `goalchemy compare reference.go candidate.ts` | Replay the same input and compare stdout, stderr and exit status. |
 | `goalchemy run -target <name> [packages]` | Compile to a temporary directory and run the program. |
 | `goalchemy features` | Print supported features and targets. |
 | `goalchemy spec validate` / `spec generate [-check]` / `test` | Maintain and verify the runtime contract catalog. |
@@ -51,6 +53,31 @@ and fetch the matching release with `go get`.
 
 The CLI writes the Astro template offline. Run `pnpm start` inside `site/` to
 install dependencies and launch the preview. See the [API guide](api-documentation.md).
+
+## Run and compare programs
+
+```sh
+goalchemy run main.go
+goalchemy compile --target typescript --out out/ts .
+goalchemy run out/ts/main.ts
+goalchemy compare main.go out/ts/main.ts --input fixture.txt
+printf 'abc' | goalchemy compare main.go candidate.ts -- --verbose
+```
+
+A bare Go file uses the installed Go toolchain directly. You can supply
+multiple Go files from one directory. A TypeScript entry point uses Node
+with built-in type stripping. Both support program arguments after `--`.
+A package such as `.` still uses the transpiler, as does a Go file with
+an explicit target, for example `goalchemy run --target python main.go`.
+
+`compare` runs one Go file and one TypeScript file in sequence in the current
+directory. Use trusted programs. They have normal access to the machine and
+can affect each other through shared state. Each receives the same arguments
+and a fresh reader over a temporary copy of the input. Piped stdin is used
+by default, or empty input at a terminal. The command compares SHA-256
+digests of stdout and stderr separately, including whitespace, and compares
+exit statuses. It returns 0 for a match (including matching nonzero statuses),
+1 for a difference and 2 for usage or setup failures.
 
 ## Project configuration
 
